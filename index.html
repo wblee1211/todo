@@ -659,9 +659,11 @@ button { cursor: pointer; }
           var sat = shift(k, -1);
           if (sat >= studyFrom() && sat < now && !itemDone(sat, { id: F.id })) its.push({ id: F.id + "-sun", text: F.text, note: F.note, wide: F.wide });
         }
-        else if (F.makeup && (dow === 0 || dow === 6)) F.days.forEach(function (wd) {
-          var pk = shift(k, dow === 6 ? wd - 6 : wd - 7), mk = F.id + "-mk" + wd;
-          if (wd < 1 || wd > 5 || pk < studyFrom() || pk >= now || itemDone(pk, { id: F.id })) return;
+        // 그 주(월~일)에 못한 날 것을 토·일에 마무리로 표시
+        if (F.makeup && (dow === 0 || dow === 6)) F.days.forEach(function (wd) {
+          if (wd < 1 || wd > 6) return;
+          var pk = shift(k, wd - 1 - ((dow + 6) % 7)), mk = F.id + "-mk" + wd;
+          if (pk >= k || pk < studyFrom() || pk >= now || itemDone(pk, { id: F.id })) return;
           if (dow === 0) { var c1 = study(shift(k, -1)).items[mk]; if (c1 && c1.done) return; }
           its.push({ id: mk, text: F.text + " · " + WD[wd] + "요일분", note: F.note });
         });
@@ -740,7 +742,7 @@ button { cursor: pointer; }
     ],
     second: [
       { name: "국어", items: [{ id: "k2-voca", text: "어휘", note: "쪽수" }, { id: "k2-read", text: "독해", note: "쪽수" }] },
-      { name: "한자", items: [{ id: "k2-hanja", text: "한자", note: "쪽수" }] }, // 한자 카드는 고정 (FIXED)
+      { name: "한자", items: [{ id: "k2-hanja", text: "한자", note: "쪽수" }, { id: "k2-hanja-test", text: "한자 테스트" }] }, // 한자 카드는 고정 (FIXED)
       { name: "수학", items: [] }, // 월~금 고정 (FIXED)
       { name: "폴리 숙제", items: [{ id: "poly", text: "폴리 숙제" }] }, // 르네상스·e-poly·라이팅은 고정 (FIXED)
       { name: "전래동화", items: [] }, // 요일별 고정 (FIXED)
@@ -754,7 +756,7 @@ button { cursor: pointer; }
     // 국어 세 가지는 월~금, 못한 날 것은 토·일에 마무리
     { name: "국어", id: "kor-voca", text: "초등어휘력 12000", note: "쪽수", days: [1, 2, 3, 4, 5], makeup: true },
     { name: "국어", id: "kor-read", text: "바빠 독해", note: "쪽수", days: [1, 2, 3, 4, 5], makeup: true },
-    { name: "국어", id: "kor-baek", text: "백점 국어", note: "쪽수", days: [1, 2, 3, 4, 5], makeup: true },
+    { name: "국어", id: "kor-baek", text: "백점 국어", note: "쪽수", days: [2, 3, 4, 5, 6], makeup: true }, // 화~토
     { name: "영어", id: "eng-grammar", text: "My Next Grammar", note: "쪽수", days: [1, 2, 3, 4, 5] },
     { name: "영어", id: "eng-formula", text: "영문법 필수공식", note: "쪽수", days: [6, 0] },
     // 과학·사회는 수·금, 못한 날 것은 토·일에 마무리
