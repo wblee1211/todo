@@ -280,6 +280,43 @@ button { cursor: pointer; }
 .wk .it .x { flex: none; border: none; background: none; color: var(--muted); width: 20px; height: 20px; padding: 0; line-height: 1; border-radius: 4px; }
 .wk .it .x:hover { color: var(--red); }
 
+/* 일력: 패드 세로는 넓게, 패드 가로·PC는 왼쪽 날짜 / 오른쪽 할 일 두 단 */
+@media (min-width: 700px) { .wrap { max-width: 720px; } }
+@media (min-width: 900px) {
+  .wrap { max-width: 1180px; }
+  .leaf { display: grid; grid-template-columns: minmax(300px, 32%) 1fr; align-items: start; }
+  .leaf::before, .leaf .foot { grid-column: 1 / -1; }
+  .leaf-l { position: sticky; top: 12px; padding-bottom: 20px; }
+  .leaf-r { border-left: 1px dashed var(--line); padding-bottom: 8px; min-width: 0; }
+  .leaf-r .study { margin-top: 20px; }
+  .leaf .foot { border-top: 1px solid var(--line); }
+  .list .empty { border-bottom: none; }
+}
+@media (min-width: 1000px) { /* 가로 화면: 과목을 두 줄로 나눠 한 화면에 들어오게 */
+  .leaf-r .study { column-count: 2; column-gap: 28px; }
+  .leaf-r .subj { break-inside: avoid; }
+}
+
+.wk th small.tot { display: block; margin-top: 4px; font-weight: 400; font-size: 12px; color: var(--red); word-break: keep-all; }
+.mototal { margin: 12px 2px 0; font-weight: 600; }
+.mototal[hidden] { display: none; }
+.mo .wmin { margin-top: 4px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.srow select { height: 34px; }
+
+.books { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-left: 32px; }
+.bkrow { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.bkrow .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bkrow input[type="text"] { flex: 1 1 60px; width: 0; min-width: 0; }
+.bkrow .icon { margin-top: 0; }
+.tagbtn { flex: none; border: 1px solid var(--line); background: none; border-radius: 999px; font-size: 12px; padding: 4px 10px; color: var(--muted); }
+.tagbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pgc { margin-left: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wk .bk { display: flex; align-items: flex-start; gap: 3px; margin-top: 3px; font-size: 12.5px; }
+.wk .bk span { flex: 1; min-width: 0; }
+.wk .bk .mini { flex: none; border: 1px solid var(--line); background: none; border-radius: 999px; font-size: 11px; padding: 0 5px; line-height: 16px; color: var(--muted); }
+.wk .bk .mini[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.wk .bk .x { flex: none; border: none; background: none; color: var(--muted); width: 18px; height: 18px; padding: 0; line-height: 1; }
+
 /* 사람 선택 · 일정 설정 */
 .who { max-width: 1180px; margin: 0 auto 14px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; }
 .names { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
@@ -428,6 +465,7 @@ button { cursor: pointer; }
   <nav class="week" id="week" aria-label="이번 주"></nav>
 
   <section class="leaf" id="leaf" aria-live="polite">
+    <div class="leaf-l">
     <div class="head" id="head">
       <button class="nav" id="prev" type="button" aria-label="전날">‹</button>
       <div class="date">
@@ -447,11 +485,16 @@ button { cursor: pointer; }
 
     <div class="plans" id="plans" hidden></div>
 
+    <div class="plans" id="bookbox" hidden></div>
+    <div class="plans" id="watchbox" hidden></div>
+
     <div class="carry" id="carry" hidden>
       <span id="carrytext"></span>
       <button class="link" id="carrybtn" type="button">이 날로 가져오기</button>
     </div>
 
+    </div>
+    <div class="leaf-r">
     <section class="study" id="study" aria-label="매일 공부"></section>
     <h2 class="others">그 밖의 할 일</h2>
 
@@ -464,6 +507,7 @@ button { cursor: pointer; }
 
     <ul class="list" id="list"></ul>
 
+    </div>
     <div class="foot">
       <div class="status" id="status">불러오는 중…</div>
       <button class="link" id="pushbtn" type="button" hidden></button>
@@ -504,6 +548,7 @@ button { cursor: pointer; }
     </div>
   </div>
   <div class="scroll" tabindex="0" aria-label="월간 계획 달력"><table class="mo" id="mo"></table></div>
+  <p class="mototal" id="mototal" hidden></p>
   <p class="mohint">날짜 칸의 +를 눌러 계획을 적습니다. 적은 계획은 그날 일력과 주간 일정에도 보입니다.</p>
 </section>
 
@@ -567,6 +612,13 @@ button { cursor: pointer; }
     if (!Array.isArray(sc.items)) sc.items = [];
     return sc;
   }
+  // 기본 고정 일정 중 끝낸 것: schedule 문서의 ended {id: 마지막 날짜}
+  function endedOn(id) { var e = schedule().ended; return e && typeof e === "object" ? e[id] : null; }
+  function setEnded(id, on) {
+    var sc = schedule(true); if (!sc.ended || typeof sc.ended !== "object") sc.ended = {};
+    if (on) sc.ended[id] = shift(keyOf(new Date()), -1); else delete sc.ended[id];
+    save("schedule"); render();
+  }
   function subjNames() {
     var n = []; catalog().forEach(function (S) { n.push(S.name); });
     blocks().items.forEach(function (x) { if (x.subj && n.indexOf(x.subj) < 0) n.push(x.subj); });
@@ -599,9 +651,10 @@ button { cursor: pointer; }
       (by[d.subj] = by[d.subj] || []).push({ id: d.id, text: d.text, note: d.note, wide: d.wide, note2: d.note2, pick: true });
     });
     if (k >= studyFrom()) (FIXED[tplName()] || []).forEach(function (F) {
-      var its = [];
-      if (F.text) {
-        if (F.days.indexOf(dow) >= 0) its.push({ id: F.id, text: F.text, note: F.note, wide: F.wide });
+      var its = [], fin = endedOn(F.id);
+      if (fin && k > fin) return; // 끝낸 고정 일정
+      if (!F.byDay) {
+        if (F.days.indexOf(dow) >= 0) its.push({ id: F.id, text: F.text, note: F.note, wide: F.wide, choices: F.choices, nocheck: F.nocheck, books: F.books });
         else if (F.carry && dow === 0) {
           var sat = shift(k, -1);
           if (sat >= studyFrom() && sat < now && !itemDone(sat, { id: F.id })) its.push({ id: F.id + "-sun", text: F.text, note: F.note, wide: F.wide });
@@ -616,7 +669,7 @@ button { cursor: pointer; }
         return;
       }
       if (dow >= 1 && dow <= 5) (F.byDay[dow] || []).forEach(function (t, i) { its.push({ id: F.id + "-" + (i + 1), text: t }); });
-      else for (var wd = 1; wd <= 5; wd++) {
+      else if (!F.nomakeup) for (var wd = 1; wd <= 5; wd++) {
         var pk = shift(k, dow === 6 ? wd - 6 : wd - 7);
         if (pk < studyFrom() || pk >= now) continue;
         (F.byDay[wd] || []).forEach(function (t, i) {
@@ -668,6 +721,7 @@ button { cursor: pointer; }
   var TPL_PLANS = { first: { 1: ["윤선생", "지니어스"], 2: ["윤선생", "수영"], 3: ["윤선생"], 4: ["윤선생", "수영"], 5: ["윤선생", "지니어스"], 6: ["지니어스"] } };
   function allPlans(k) {
     var f = TPL_PLANS[tplName()], fixed = f && k >= studyFrom() ? (f[parse(k).getDay()] || []) : [];
+    fixed = fixed.filter(function (t) { var fin = endedOn("plan:" + t); return !(fin && k > fin); });
     return fixed.map(function (t) { return { text: t, fixed: true }; }).concat(plansFor(k));
   }
   // 과목 블록 목록: 주간 일정에 자동으로 뜨지 않고, 블록을 요일에 넣어야 그날 일정이 됨
@@ -685,11 +739,13 @@ button { cursor: pointer; }
       { name: "독서", items: [{ id: "eng-listen", text: "영어책 집중듣기", note: "책 제목", wide: true, note2: "읽은 시간" }] } // 자유 독서는 매일 고정 (FIXED)
     ],
     second: [
-      { name: "국어", items: [{ id: "k2-voca", text: "어휘", note: "쪽수" }, { id: "k2-read", text: "독해", note: "쪽수" }, { id: "k2-hanja", text: "한자", note: "쪽수" }] },
-      { name: "수학", items: [{ id: "m2-calc", text: "연산", note: "쪽수" }, { id: "m2-didim", text: "디딤돌", note: "쪽수" }, { id: "m2-fields", text: "필즈", note: "쪽수" }] },
-      { name: "폴리 숙제", items: [{ id: "poly", text: "폴리 숙제" }, { id: "poly-writing", text: "라이팅" }] },
-      { name: "전래동화", items: [{ id: "tale2", text: "전래동화" }] },
-      { name: "독서", items: [{ id: "read2", text: "독서", note: "책 제목", wide: true }] }
+      { name: "국어", items: [{ id: "k2-voca", text: "어휘", note: "쪽수" }, { id: "k2-read", text: "독해", note: "쪽수" }] },
+      { name: "한자", items: [{ id: "k2-hanja", text: "한자", note: "쪽수" }] }, // 한자 카드는 고정 (FIXED)
+      { name: "수학", items: [] }, // 월~금 고정 (FIXED)
+      { name: "폴리 숙제", items: [{ id: "poly", text: "폴리 숙제" }] }, // 르네상스·e-poly·라이팅은 고정 (FIXED)
+      { name: "전래동화", items: [] }, // 요일별 고정 (FIXED)
+      { name: "독서", items: [] }, // 매일 고정 (FIXED)
+      { name: "영상시청", items: [] }
     ]
   };
   // 요일별로 정해져 자동으로 뜨는 항목: 월~금, 못한 날 것은 토·일에 마무리
@@ -706,10 +762,68 @@ button { cursor: pointer; }
     { name: "사회", id: "soc", text: "백점 사회", note: "쪽수", days: [3, 5], makeup: true },
     // 한국사는 토요일, 토요일에 못 하면 일요일에도
     { name: "한국사", id: "hist", text: "최태성의 별별 한국사", note: "한 내용", wide: true, days: [6], carry: true },
-    { name: "독서", id: "reading", text: "자유 독서", note: "책 제목", wide: true, days: [0, 1, 2, 3, 4, 5, 6] }, // 매일
+    { name: "독서", id: "reading", text: "자유 독서", note: "책 제목", wide: true, books: true, days: [0, 1, 2, 3, 4, 5, 6] }, // 매일
     { name: "전래동화", id: "eng-tale", byDay: { 1: ["집중듣기", "한국어 어휘 쑥쑥 + 요약"], 2: ["집중듣기", "영어단어 외우기"], 3: ["쉐도잉", "단어 어플 확인"], 4: ["집중듣기", "영어낭독"], 5: ["집중듣기", "영어 요약"] } },
     { name: "영어뉴스", id: "eng-news", byDay: { 1: ["보카 듣기", "단어 정리"], 2: ["영어뉴스 듣기"], 3: ["영어뉴스 듣기", "요약하기"], 4: ["영어뉴스 듣기", "디베이트"], 5: ["영어뉴스 듣기", "디베이트"] } }
   ] };
+  var WEEKDAYS = [1, 2, 3, 4, 5], EVERYDAY = [0, 1, 2, 3, 4, 5, 6];
+  FIXED.second = [
+    { name: "국어", id: "k2-1day", text: "1일1독해", note: "쪽수", days: WEEKDAYS },
+    { name: "국어", id: "k2-ttok", text: "똑소리", note: "쪽수", days: WEEKDAYS },
+    { name: "한자", id: "k2-card", text: "한자 카드", days: WEEKDAYS },
+    { name: "수학", id: "m2-calc", text: "연산", note: "쪽수", days: WEEKDAYS },
+    { name: "수학", id: "m2-book", text: "", choices: ["디딤돌", "필즈"], note: "쪽수", days: WEEKDAYS }, // 교재를 골라서 기입
+    { name: "폴리 숙제", id: "poly-ren", text: "르네상스", days: [1, 2, 3, 4, 5, 6] },
+    { name: "폴리 숙제", id: "poly-epoly", text: "e-poly", days: [1, 2, 3, 4, 5, 6] },
+    { name: "폴리 숙제", id: "poly-writing", text: "라이팅", days: [6], carry: true }, // 토요일, 못 하면 일요일에 다시
+    { name: "전래동화", id: "tale2", byDay: { 1: ["집중듣기"], 2: ["어휘 쑥쑥"], 3: ["한국어 낭독 (요약)"], 4: ["영어 낭독"], 5: ["영어 요약"] } },
+    { name: "독서", id: "read2", text: "독서", note: "책 제목", wide: true, books: true, days: EVERYDAY },
+    // 체크 없이 시간만 적는 칸. 주·월 합계를 냄
+    { name: "영상시청", id: "watch", text: "영상 시청", note: "시청 시간", nocheck: true, minutes: true, days: EVERYDAY }
+  ];
+  // "40", "40분", "1시간 20분", "1:20" → 분
+  function parseMin(v) {
+    if (!v) return 0; v = String(v);
+    var h = 0, m = 0, r;
+    if ((r = v.match(/(\d+(?:\.\d+)?)\s*시간/))) h = parseFloat(r[1]);
+    if ((r = v.match(/(\d+)\s*분/))) m = parseInt(r[1], 10);
+    if (!h && !m) {
+      if ((r = v.match(/^\s*(\d+)\s*:\s*(\d+)\s*$/))) { h = +r[1]; m = +r[2]; }
+      else if ((r = v.match(/\d+(?:\.\d+)?/))) m = parseFloat(r[0]);
+    }
+    return Math.round(h * 60 + m);
+  }
+  function fmtMin(n) { return n < 60 ? n + "분" : Math.floor(n / 60) + "시간" + (n % 60 ? " " + (n % 60) + "분" : ""); }
+  function minutesItem() { return (FIXED[tplName()] || []).find(function (F) { return F.minutes; }) || null; }
+  function minutesOn(k) {
+    var F = minutesItem(); if (!F) return 0;
+    var d = data[pfx() + "d-" + k], c = d && d.study && d.study.items && d.study.items[F.id];
+    return parseMin(c && c.note);
+  }
+  function minutesSum(ks) { return ks.reduce(function (a, k) { return a + minutesOn(k); }, 0); }
+  function monthDays(k) {
+    var d = parse(k), n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), l = [];
+    for (var i = 1; i <= n; i++) l.push(k.slice(0, 8) + pad(i));
+    return l;
+  }
+  // 읽은 책 기록: study.items[id].books = [{id, t(제목), c(만화책 여부)}]
+  function booksItem() { return (FIXED[tplName()] || []).find(function (F) { return F.books; }) || null; }
+  function getBooks(k, id) {
+    var d = data[pfx() + "d-" + k], c = (d && d.study && d.study.items && d.study.items[id]) || {};
+    if (Array.isArray(c.books)) return c.books;
+    return c.note ? [{ id: "old", t: String(c.note) }] : []; // 예전에 한 칸에 적어 둔 제목
+  }
+  function setBooks(k, id, list) {
+    var st = study(k, true); st.items[id] = st.items[id] || {};
+    st.items[id].books = list; delete st.items[id].note; save("d-" + k);
+  }
+  function bookCount(ks) {
+    var F = booksItem(), r = { b: 0, c: 0 }; if (!F) return r;
+    ks.forEach(function (k) { getBooks(k, F.id).forEach(function (x) { if (x.c) r.c++; else r.b++; }); });
+    return r;
+  }
+  function fmtBooks(r) { return "책 " + r.b + "권" + (r.c ? " · 만화책 " + r.c + "권" : ""); }
+  function weekOf(k) { var st = shift(k, -((parse(k).getDay() + 6) % 7)), l = []; for (var i = 0; i < 7; i++) l.push(shift(st, i)); return l; }
   function catalog() { return CATALOGS[tplName()] || []; }
   // 요일에 넣을 수 있는 과목 블록 전체: 기본 목록 + 직접 만든 과목 블록
   function blockDefs() {
@@ -748,7 +862,7 @@ button { cursor: pointer; }
     var s = study(k), out = [];
     subjectsFor(k).forEach(function (sub) {
       if (sub.math) s.math.forEach(function (m) { out.push(!!m.done); });
-      if (sub.items) sub.items.forEach(function (it) { out.push(it.custom ? day(k).rdone.indexOf(it.id) >= 0 : !!(s.items[it.id] && s.items[it.id].done)); });
+      if (sub.items) sub.items.forEach(function (it) { if (it.nocheck) return; out.push(it.custom ? day(k).rdone.indexOf(it.id) >= 0 : !!(s.items[it.id] && s.items[it.id].done)); });
     });
     return out;
   }
@@ -960,6 +1074,18 @@ button { cursor: pointer; }
     $("pbar").style.width = (st.total ? st.done / st.total * 100 : 0) + "%";
     $("stamp").hidden = !(st.total && st.done === st.total);
     renderWho();
+    var MI = minutesItem(), wb = $("watchbox"); wb.textContent = ""; wb.hidden = !MI;
+    if (MI) {
+      wb.appendChild(el("b", null, MI.text + " 합계"));
+      wb.appendChild(el("span", null, "이번 주 " + fmtMin(minutesSum(weekOf(view)))));
+      wb.appendChild(el("span", null, (d.getMonth() + 1) + "월 " + fmtMin(minutesSum(monthDays(view)))));
+    }
+    var BIx = booksItem(), bb = $("bookbox"); bb.textContent = ""; bb.hidden = !BIx;
+    if (BIx) {
+      bb.appendChild(el("b", null, "읽은 책"));
+      bb.appendChild(el("span", null, "이번 주 " + fmtBooks(bookCount(weekOf(view)))));
+      bb.appendChild(el("span", null, (d.getMonth() + 1) + "월 " + fmtBooks(bookCount(monthDays(view)))));
+    }
     renderStudy();
     renderWeek(start, today);
     renderMonth(today);
@@ -1029,9 +1155,26 @@ button { cursor: pointer; }
     if (filledFor !== c.id) { $("pname").value = c.name; filledFor = c.id; }
     $("pdel").hidden = c.id === "p1" || people().length < 2;
     $("pdel").textContent = delArmed ? "정말 삭제 (기록도 안 보이게 됨)" : "이 사람 삭제";
-    $("basehint").textContent = "매주 같은 요일에 꼭 하는 일만 여기에 넣으세요. 그 요일마다 자동으로 뜹니다. 나머지는 주간 일정에서 블록으로 넣습니다.";
+    $("basehint").textContent = "매주 자동으로 뜨는 일정입니다. 끝난 것은 ×를 누르면 오늘부터 뜨지 않고, 지난 기록은 남습니다. 새로 넣을 것은 아래에서 추가하세요.";
     var ul = $("schedlist"); ul.textContent = "";
     var now = keyOf(new Date());
+    var builtin = [], pl = TPL_PLANS[tplName()] || {}, seen = {};
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { (pl[w] || []).forEach(function (t) { (seen[t] = seen[t] || []).push(w); }); });
+    Object.keys(seen).forEach(function (t) { builtin.push({ id: "plan:" + t, label: "계획 · " + t, days: seen[t] }); });
+    (FIXED[tplName()] || []).forEach(function (F) {
+      builtin.push({ id: F.id, label: F.name + " · " + (F.text || "요일별 항목"), days: F.days || [1, 2, 3, 4, 5], extra: F.makeup || F.byDay ? " · 주말 마무리" : F.carry ? " · 못 하면 일요일" : "" });
+    });
+    builtin.forEach(function (x) {
+      var fin = endedOn(x.id), over = !!fin && fin < now;
+      var li = el("li"), sp = el("span", null, x.label + " ");
+      sp.appendChild(el("small", null, over ? "끝냄 · 더 이상 뜨지 않음" : dayLabel(x.days) + (x.extra || "")));
+      if (over) sp.style.color = "var(--muted)";
+      li.appendChild(sp);
+      var bt = el("button", over ? "link" : "icon", over ? "다시 넣기" : "×"); bt.type = "button"; bt.disabled = !ready;
+      bt.setAttribute("aria-label", (over ? "다시 넣기: " : "오늘부터 빼기: ") + x.label); if (!over) bt.title = "오늘부터 빼기";
+      bt.onclick = function () { setEnded(x.id, !over); };
+      li.appendChild(bt); ul.appendChild(li);
+    });
     schedule().items.filter(function (x) { return !x.until || x.until >= now; }).forEach(function (x) {
       var li = el("li"), sp = el("span", null, x.subj + " · " + x.text + " ");
       sp.appendChild(el("small", null, dayLabel(x.days || []) + (x.note ? " · " + x.note + " 칸" : "") + (x.makeup ? " · 주말 마무리" : "")));
@@ -1117,6 +1260,10 @@ button { cursor: pointer; }
     subjNames().forEach(function (nm) {
       var S = { name: nm };
       var tr = el("tr"), h = el("th", null, S.name); h.scope = "row"; tr.appendChild(h);
+      var MI = minutesItem();
+      if (MI && MI.name === S.name) h.appendChild(el("small", "tot", "주 합계 " + fmtMin(minutesSum(days))));
+      var BI = booksItem();
+      if (BI && BI.name === S.name) h.appendChild(el("small", "tot", "주 " + fmtBooks(bookCount(days))));
       days.forEach(function (k, i) {
         var td = el("td", cls(k)), sub = per[i][S.name], n = 0;
         if (sub) {
@@ -1137,12 +1284,34 @@ button { cursor: pointer; }
           });
           (sub.items || []).forEach(function (it) {
             var c = study(k).items[it.id] || {}, ex = [];
-            if (it.note) ex.push(chip("wn-" + k + "-" + it.id, c.note, it.note, it.note === "쪽수" ? "p." : "", function (v) { setItem(it.id, "note", v); }));
+            if (it.choices) {
+              var ws = el("select", "wksel"); ws.id = "wb-" + k + "-" + it.id; ws.disabled = !ready; ws.setAttribute("aria-label", S.name + " 교재");
+              var w0 = el("option", null, "교재 선택"); w0.value = ""; ws.appendChild(w0);
+              it.choices.forEach(function (bk) { var o = el("option", null, bk); o.value = bk; ws.appendChild(o); });
+              ws.value = it.choices.indexOf(c.book) >= 0 ? c.book : "";
+              ws.onchange = function () { setItem(it.id, "book", ws.value); };
+              ex.push(ws);
+            }
+            if (it.books) {
+              getBooks(k, it.id).forEach(function (bk, bi) {
+                var bl = el("div", "bk"); bl.appendChild(el("span", null, bk.t));
+                var tg = el("button", "mini", "만화"); tg.type = "button"; tg.setAttribute("aria-pressed", String(!!bk.c)); tg.setAttribute("aria-label", bk.t + " 만화책 표시");
+                tg.onclick = function () { var l = clone(getBooks(k, it.id)); l[bi].c = !l[bi].c; setBooks(k, it.id, l); render(); };
+                var bd = el("button", "x", "×"); bd.type = "button"; bd.setAttribute("aria-label", "책 삭제: " + bk.t);
+                bd.onclick = function () { var l = clone(getBooks(k, it.id)); l.splice(bi, 1); setBooks(k, it.id, l); render(); };
+                bl.appendChild(tg); bl.appendChild(bd); ex.push(bl);
+              });
+              ex.push(chip("wk-" + k + "-" + it.id, "", "책 제목", "", function (v) { var l = clone(getBooks(k, it.id)); l.push({ id: newId(), t: v, c: false }); setBooks(k, it.id, l); }));
+            }
+            if (it.note && !it.books) ex.push(chip("wn-" + k + "-" + it.id, c.note, it.note, it.note === "쪽수" ? "p." : "", function (v) { setItem(it.id, "note", v); }));
+            if (it.nocheck && parseMin(c.note)) ex.push(el("span", "pg", "= " + fmtMin(parseMin(c.note))));
             if (it.note2) ex.push(chip("wt-" + k + "-" + it.id, c.time, it.note2, "", function (v) { setItem(it.id, "time", v); }));
             var wr = wkCheck("wc-" + k + "-" + it.id, it.text, itemDone(k, it), function () {
               if (it.custom) { toggle({ id: it.id, routine: true }, k); return; }
               setItem(it.id, "done", !itemDone(k, it)); render();
             }, ex);
+            if (it.nocheck) wr.firstChild.remove();
+            else if (it.choices) wr.firstChild.setAttribute("aria-label", S.name + " " + (c.book || "교재") + " 완료");
             if (it.pick) {
               var wx = el("button", "x", "×"); wx.type = "button"; wx.setAttribute("aria-label", "이 날 일정에서 빼기: " + it.text);
               wx.onclick = function () { unpick(k, it.id); };
@@ -1320,6 +1489,11 @@ button { cursor: pointer; }
     var tb = $("mo"); tb.textContent = "";
     var v = parse(view), y = v.getFullYear(), m = v.getMonth(), ym = view.slice(0, 7);
     $("motitle").textContent = "월간 계획 · " + y + "년 " + (m + 1) + "월";
+    var MIm = minutesItem();
+    var BIm = booksItem(), tots = [];
+    if (BIm) tots.push("읽은 책 " + (m + 1) + "월 합계 " + fmtBooks(bookCount(monthDays(view))));
+    if (MIm) tots.push(MIm.text + " " + (m + 1) + "월 합계 " + fmtMin(minutesSum(monthDays(view))));
+    $("mototal").hidden = !tots.length; $("mototal").textContent = tots.join("  /  ");
     var thead = el("thead"), hr = el("tr");
     [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { var th = el("th", w === 0 ? "sun" : w === 6 ? "sat" : "", WD[w]); th.scope = "col"; hr.appendChild(th); });
     thead.appendChild(hr); tb.appendChild(thead);
@@ -1354,6 +1528,8 @@ button { cursor: pointer; }
         typing = true; td.appendChild(inp); inp.focus();
       };
       top.appendChild(add); td.appendChild(top);
+      if (BIm) { var bc = bookCount([k]); if (bc.b + bc.c) td.appendChild(el("div", "wmin", fmtBooks(bc))); }
+      if (MIm && minutesOn(k)) td.appendChild(el("div", "wmin", "영상 " + fmtMin(minutesOn(k))));
       plansFor(k).forEach(function (x) {
         var row = el("div", "pl"); row.appendChild(el("span", null, x.text));
         var del = el("button", null, "×"); del.type = "button"; del.setAttribute("aria-label", "계획 삭제: " + x.text);
@@ -1434,8 +1610,55 @@ button { cursor: pointer; }
             var st = study(k, true); st.items[it.id] = st.items[it.id] || {};
             st.items[it.id].done = !st.items[it.id].done; commit(); render();
           });
-          if (it.note) row.appendChild(textField("s-n-" + it.id, "note" + (it.wide ? " wide" : ""), it.note, cur.note, it.text + " " + it.note, function (v) {
+          if (it.nocheck) { var ncb = row.querySelector('input[type="checkbox"]'); if (ncb) ncb.remove(); }
+          if (it.choices) {
+            row.firstChild.style.flex = "none";
+            var csel = el("select"); csel.id = "s-b-" + it.id; csel.disabled = !ready; csel.setAttribute("aria-label", sub.name + " 교재");
+            var c0 = el("option", null, "교재 선택"); c0.value = ""; csel.appendChild(c0);
+            it.choices.forEach(function (bk) { var o = el("option", null, bk); o.value = bk; csel.appendChild(o); });
+            csel.value = it.choices.indexOf(cur.book) >= 0 ? cur.book : "";
+            csel.onchange = function () { var st = study(k, true); st.items[it.id] = st.items[it.id] || {}; st.items[it.id].book = csel.value; commit(); };
+            row.appendChild(csel);
+          }
+          if (it.books) {
+            var list = getBooks(k, it.id), bx = el("div", "books");
+            list.forEach(function (bk, bi) {
+              var br = el("div", "bkrow"); br.appendChild(el("span", "t", bk.t));
+              var tg = el("button", "tagbtn", "만화책"); tg.type = "button"; tg.setAttribute("aria-pressed", String(!!bk.c)); tg.setAttribute("aria-label", bk.t + " 만화책 표시");
+              tg.onclick = function () { var l = clone(getBooks(k, it.id)); l[bi].c = !l[bi].c; setBooks(k, it.id, l); render(); };
+              var bd = el("button", "icon", "×"); bd.type = "button"; bd.setAttribute("aria-label", "책 삭제: " + bk.t);
+              bd.onclick = function () { var l = clone(getBooks(k, it.id)); l.splice(bi, 1); setBooks(k, it.id, l); render(); };
+              br.appendChild(tg); br.appendChild(bd); bx.appendChild(br);
+            });
+            var ar = el("div", "bkrow"), comic = false;
+            var bin = el("input"); bin.type = "text"; bin.id = "s-bk-" + it.id; bin.maxLength = 60; bin.disabled = !ready;
+            bin.placeholder = list.length ? "책 제목 더 적기" : "책 제목 적고 Enter"; bin.setAttribute("aria-label", "읽은 책 제목");
+            var ctg = el("button", "tagbtn", "만화책"); ctg.type = "button"; ctg.setAttribute("aria-pressed", "false"); ctg.setAttribute("aria-label", "지금 적는 책을 만화책으로 표시");
+            ctg.onclick = function () { comic = !comic; ctg.setAttribute("aria-pressed", String(comic)); bin.focus(); };
+            var addBook = function (refocus) {
+              var v = bin.value.trim(); if (!v) return false;
+              bin.value = ""; // 화면을 다시 그릴 때 한 번 더 저장되지 않게
+              var l = clone(getBooks(k, it.id)); l.push({ id: newId(), t: v, c: comic }); setBooks(k, it.id, l);
+              typing = false; render();
+              if (refocus) { var nx = document.getElementById("s-bk-" + it.id); if (nx) nx.focus(); }
+              return true;
+            };
+            bin.onfocus = function () { typing = true; };
+            bin.onkeydown = function (ev) { if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); addBook(true); } };
+            bin.onblur = function () {
+              setTimeout(function () { // 만화책 버튼을 누르는 동안에는 저장하지 않음
+                if (document.activeElement === ctg || document.activeElement === bin) return;
+                typing = false; if (!addBook(false) && renderQueued) render();
+              }, 200);
+            };
+            var ab = el("button", "tagbtn", "추가"); ab.type = "button"; ab.onclick = function () { addBook(true); };
+            ar.appendChild(bin); ar.appendChild(ctg); ar.appendChild(ab); bx.appendChild(ar);
+            if (list.length) row.firstChild.appendChild(el("span", "pgc", list.length + "권"));
+            row.appendChild(bx);
+          }
+          if (it.note && !it.books) row.appendChild(textField("s-n-" + it.id, "note" + (it.wide ? " wide" : ""), it.note, cur.note, (it.text || sub.name) + " " + it.note, function (v) {
             var st = study(k, true); st.items[it.id] = st.items[it.id] || {}; st.items[it.id].note = v; commit();
+            if (it.nocheck) render(); // 합계 갱신
           }));
           if (it.note2) row.appendChild(textField("s-t-" + it.id, "note", it.note2, cur.time, it.text + " " + it.note2, function (v) {
             var st = study(k, true); st.items[it.id] = st.items[it.id] || {}; st.items[it.id].time = v; commit();
