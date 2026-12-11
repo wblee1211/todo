@@ -299,6 +299,15 @@ button { cursor: pointer; }
 
 .wk th small.tot { display: block; margin-top: 4px; font-weight: 400; font-size: 12px; color: var(--red); word-break: keep-all; }
 .mototal { margin: 12px 2px 0; font-weight: 600; }
+.mo td.brk { background: color-mix(in srgb, var(--blue) 9%, var(--paper)); }
+.mo .pl.fixed { border-left-color: var(--blue); font-weight: 600; padding-top: 3px; padding-bottom: 3px; }
+.vlink { flex: none; display: inline-block; font-size: 13px; font-weight: 600; color: var(--paper); background: var(--red); border-radius: 999px; padding: 4px 12px; text-decoration: none; }
+.vlink::before { content: "▶ "; font-size: 10px; }
+.wk .vlink { font-size: 12px; padding: 2px 9px; margin-top: 3px; }
+.mospans { margin: 12px 2px 0; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.mospans[hidden] { display: none; }
+.mospans b { font-weight: 600; }
+.mo .mk { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--red); overflow-wrap: anywhere; }
 .mototal[hidden] { display: none; }
 .mo .wmin { margin-top: 4px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .srow select { height: 34px; }
@@ -316,6 +325,45 @@ button { cursor: pointer; }
 .wk .bk .mini { flex: none; border: 1px solid var(--line); background: none; border-radius: 999px; font-size: 11px; padding: 0 5px; line-height: 16px; color: var(--muted); }
 .wk .bk .mini[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .wk .bk .x { flex: none; border: none; background: none; color: var(--muted); width: 18px; height: 18px; padding: 0; line-height: 1; }
+
+/* 문제집 로드맵 */
+.road { margin-top: 24px; padding: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.road h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+.road h3 { margin: 16px 0 4px; font-size: 14px; font-weight: 600; }
+.road .hint { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.road .hint b { color: var(--ink); font-weight: 600; }
+.road ol { list-style: none; margin: 0; padding: 0; }
+.road li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.road li .no { flex: none; width: 22px; font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--muted); }
+.road li .nm { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.road li .nm small { display: block; color: var(--muted); font-size: 12px; }
+.road li.done .nm > span { color: var(--muted); text-decoration: line-through; }
+.road .pill { flex: none; font-size: 12px; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--line); color: var(--muted); }
+.road li.now .pill { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.road li.now .no { color: var(--red); }
+.road .acts { flex: none; display: flex; align-items: center; gap: 2px; }
+.road .acts .icon { margin-top: 0; }
+.road .none { color: var(--muted); font-size: 14px; padding: 6px 0; }
+.road .setform { margin-top: 14px; }
+.road input[type="text"], .road select { height: 38px; padding: 0 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+.road input[type="text"] { flex: 1 1 140px; }
+.road input[type="text"]:focus { border-color: var(--ink); outline: none; }
+.road .btn { height: 38px; padding: 0 14px; }
+
+.flow { display: grid; grid-template-columns: 92px 1fr; gap: 4px 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.flow > b { font-size: 14px; font-weight: 600; padding-top: 5px; }
+.fsteps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fstep { display: inline-flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 13.5px; line-height: 1.3; }
+.fstep small { font-size: 11px; color: var(--muted); }
+.fstep.now { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 600; }
+.fstep.now small { color: var(--paper); opacity: .8; }
+.fstep.done { color: var(--muted); text-decoration: line-through; }
+.fstep.done small { text-decoration: none; display: inline-block; }
+.fsteps .arr { color: var(--muted); font-size: 13px; }
+.roaddet { margin-top: 10px; }
+.roaddet summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; }
+.roaddet summary:hover { color: var(--ink); }
+@media (max-width: 520px) { .flow { grid-template-columns: 1fr; } }
 
 /* 사람 선택 · 일정 설정 */
 .who { max-width: 1180px; margin: 0 auto 14px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; }
@@ -548,8 +596,21 @@ button { cursor: pointer; }
     </div>
   </div>
   <div class="scroll" tabindex="0" aria-label="월간 계획 달력"><table class="mo" id="mo"></table></div>
+  <div class="mospans" id="mospans" hidden></div>
   <p class="mototal" id="mototal" hidden></p>
-  <p class="mohint">날짜 칸의 +를 눌러 계획을 적습니다. 적은 계획은 그날 일력과 주간 일정에도 보입니다.</p>
+  <p class="mohint" id="mohint0">날짜 칸의 +를 눌러 계획을 적습니다. 적은 계획은 그날 일력과 주간 일정에도 보입니다.</p>
+  <div class="road" id="roadbox">
+    <h2 id="roadtitle">책·문제집 로드맵</h2>
+    <p class="hint">읽을 책과 풀 문제집을 순서대로 정리한 표입니다. 아래 "자세히 보기"에서 <b>시작</b>을 누르면 주간 일정의 블록 칸에 생기고, <b>완료</b>를 누르면 블록에서 빠집니다.</p>
+    <div id="roadlist"></div>
+    <form class="setform" id="roadform" autocomplete="off">
+      <label class="sr" for="rd-subj">과목</label><select id="rd-subj"></select>
+      <label class="sr" for="rd-kind">종류</label><select id="rd-kind"><option value="문제집">문제집</option><option value="책">책</option></select>
+      <label class="sr" for="rd-title">문제집 이름</label><input type="text" id="rd-title" maxlength="40" placeholder="책·문제집 이름 (예: 쎈 5-2)">
+      <label class="sr" for="rd-when">예정 기간</label><input type="text" id="rd-when" maxlength="20" placeholder="예정 기간 (예: 1~2월)">
+      <button class="btn" type="submit">로드맵에 추가</button>
+    </form>
+  </div>
 </section>
 
 <nav class="tabs" role="tablist" aria-label="화면 선택">
@@ -619,9 +680,50 @@ button { cursor: pointer; }
     if (on) sc.ended[id] = shift(keyOf(new Date()), -1); else delete sc.ended[id];
     save("schedule"); render();
   }
+  // 문제집 로드맵: "roadmap": {items:[{id, subj, title, when(기간 메모), status: plan|now|done, started, ended}]}
+  function roadmap(create) {
+    var rk = pfx() + "roadmap", r = data[rk];
+    if (!r) { r = { items: [] }; if (create) data[rk] = r; }
+    if (!Array.isArray(r.items)) r.items = [];
+    return r;
+  }
+  // 미리 넣어 둔 로드맵. 기기에서 상태를 바꾸거나 지우면 그 기기의 저장본이 우선함
+  var ROAD_DEFAULT = { second: [
+    { id: "rd-b1", subj: "한국사", kind: "책", title: "재미만만 한국사", status: "plan" },
+    { id: "rd-b2", subj: "한국사", kind: "책", title: "용선생 만화 한국사", status: "plan" },
+    { id: "rd-b3", subj: "한국사", kind: "책", title: "최태성의 초등 별별 한국사", status: "plan" },
+    { id: "rd-b4", subj: "한국사", kind: "책", title: "용선생의 시끌벅적 한국사", status: "plan" },
+    { id: "rd-b5", subj: "한국사", kind: "책", title: "한국사 편지", status: "plan" },
+    { id: "rd-b6", subj: "한국사", kind: "책", title: "용선생 교과서 한국사", status: "plan" },
+    { id: "rd-b7", subj: "한국사", kind: "책", title: "나나쌤 한국사 스터디", when: "마무리", status: "plan" },
+    { id: "rd-h1", subj: "한국사", kind: "문제집", title: "1일1 독해 (6개월)", when: "초3 겨울방학", status: "plan" },
+    { id: "rd-h2", subj: "한국사", kind: "문제집", title: "EBS 매일 쉬운 스토리 한국사", when: "초4 여름방학", status: "plan" },
+    { id: "rd-h3", subj: "한국사", kind: "문제집", title: "펼쳐라 마인드맵 한국사", when: "초4 2학기", status: "plan" },
+    { id: "rd-h4", subj: "한국사", kind: "문제집", title: "EBS 스토리 한국사", when: "초4 겨울방학", status: "plan" },
+    { id: "rd-h5", subj: "한국사", kind: "문제집", title: "용선생 15분 한국사 독해", when: "5학년 1학기", status: "plan" },
+    { id: "rd-h6", subj: "한국사", kind: "문제집", title: "한국사도 독해가 먼저다", when: "5학년 여름방학", status: "plan" }
+  ] };
+  function roadItems() {
+    var stored = roadmap().items, def = ROAD_DEFAULT[tplName()] || [];
+    stored.forEach(function (x) { if (!x.kind) { var d0 = def.find(function (d) { return d.id === x.id; }); if (d0) x.kind = d0.kind; } });
+    return stored.concat(def.filter(function (d) { return !stored.some(function (x) { return x.id === d.id; }); })).filter(function (x) { return !x.deleted; });
+  }
+  // 로드맵 문제집이 일정에서 쓰인 기록: 체크한 날 수와 마지막으로 적은 쪽수
+  function roadUsage(id) {
+    var pre = pfx() + "d-", n = 0, last = "", lastK = "";
+    Object.keys(data).forEach(function (key) {
+      if (key.indexOf(pre) !== 0 || key.length !== pre.length + 10) return;
+      var d = data[key], c = d && d.study && d.study.items && d.study.items["rm-" + id];
+      if (!c) return;
+      if (c.done) n++;
+      var k = key.slice(pre.length); if (c.note && k > lastK) { lastK = k; last = c.note; }
+    });
+    return { days: n, last: last, lastK: lastK };
+  }
   function subjNames() {
     var n = []; catalog().forEach(function (S) { n.push(S.name); });
     blocks().items.forEach(function (x) { if (x.subj && n.indexOf(x.subj) < 0) n.push(x.subj); });
+    roadItems().forEach(function (x) { if (x.subj && n.indexOf(x.subj) < 0) n.push(x.subj); });
     schedule().items.forEach(function (c) { if (n.indexOf(c.subj) < 0) n.push(c.subj); });
     return n;
   }
@@ -650,11 +752,40 @@ button { cursor: pointer; }
       if (ids.indexOf(d.id) < 0) return;
       (by[d.subj] = by[d.subj] || []).push({ id: d.id, text: d.text, note: d.note, wide: d.wide, note2: d.note2, pick: true });
     });
-    if (k >= studyFrom()) (FIXED[tplName()] || []).forEach(function (F) {
+    if (dow === 0 || dow === 6) for (var bw = 1; bw <= 5; bw++) (function (wd) {
+      var pk = shift(k, wd - 1 - ((dow + 6) % 7)), src = day(pk).picked;
+      if (pk >= now || !Array.isArray(src)) return;
+      defs.forEach(function (d) {
+        if (MAKEUP_SUBJ.indexOf(d.subj) < 0 || src.indexOf(d.id) < 0 || itemDone(pk, { id: d.id })) return;
+        var mk = d.id + "-mk" + wd;
+        if (dow === 0) { var c1 = study(shift(k, -1)).items[mk]; if (c1 && c1.done) return; }
+        (by[d.subj] = by[d.subj] || []).push({ id: mk, text: d.text + " · " + WD[wd] + "요일분", note: d.note });
+      });
+    })(bw);
+    if (k >= studyFrom() && !onBreak(k)) (FIXED[tplName()] || []).forEach(function (F) {
+      if (offFor(F, k)) return;
       var its = [], fin = endedOn(F.id);
       if (fin && k > fin) return; // 끝낸 고정 일정
+      if (F.until && k > F.until) return; // 끝나는 날이 정해진 교재
+      if (F.from && k < F.from) return; // 아직 시작 전
       if (!F.byDay) {
-        if (F.days.indexOf(dow) >= 0) its.push({ id: F.id, text: F.text, note: F.note, wide: F.wide, choices: F.choices, nocheck: F.nocheck, books: F.books });
+        var tot = F.count ? doneTotal(F) : 0, capped = !!F.count && tot >= F.count; // 정해진 횟수를 다 채우면 더 뜨지 않음
+        var labelFor = function (dk) { // 그 날짜에 보일 이름. 순서가 끝났으면 null
+          if (F.steps) { var si = stepIndex(F, dk); return si === null ? null : F.text + " " + F.steps[si]; }
+          if (F.seq) { // 시작 주부터 한 주에 하나씩
+            var wn = Math.floor(Math.round((parse(dk) - parse(F.from)) / 86400000) / 7);
+            return wn < 0 || wn >= F.seq.length ? null : F.text + " " + F.seq[wn];
+          }
+          if (F.dseq) { // 뜨는 날마다 하나씩
+            var ix = dseqIndex(F, dk);
+            return ix < 0 || ix >= F.dseq.length ? null : F.text + " " + F.dseq[ix];
+          }
+          return F.text + (F.count ? " (" + Math.min(tot, F.count) + "/" + F.count + ")" : "");
+        };
+        var label = labelFor(k);
+        var link = null;
+        if (F.links && label !== null) { var li = stepIndex(F, k); if (li !== null) link = F.links[li]; }
+        if (F.days.indexOf(dow) >= 0) { if (label !== null && (!capped || itemDone(k, { id: F.id }))) its.push({ id: F.id, text: label, note: F.note, wide: F.wide, choices: F.choices, nocheck: F.nocheck, books: F.books, link: link }); }
         else if (F.carry && dow === 0) {
           var sat = shift(k, -1);
           if (sat >= studyFrom() && sat < now && !itemDone(sat, { id: F.id })) its.push({ id: F.id + "-sun", text: F.text, note: F.note, wide: F.wide });
@@ -663,9 +794,12 @@ button { cursor: pointer; }
         if (F.makeup && (dow === 0 || dow === 6)) F.days.forEach(function (wd) {
           if (wd < 1 || wd > 6) return;
           var pk = shift(k, wd - 1 - ((dow + 6) % 7)), mk = F.id + "-mk" + wd;
-          if (pk >= k || pk < studyFrom() || pk >= now || itemDone(pk, { id: F.id })) return;
+          if (pk >= k || pk < studyFrom() || pk >= now || onBreak(pk) || itemDone(pk, { id: F.id })) return;
+          if (F.from && pk < F.from) return;
+          if (capped && !itemDone(k, { id: mk })) return;
+          var ml = labelFor(pk); if (ml === null) return;
           if (dow === 0) { var c1 = study(shift(k, -1)).items[mk]; if (c1 && c1.done) return; }
-          its.push({ id: mk, text: F.text + " · " + WD[wd] + "요일분", note: F.note });
+          its.push({ id: mk, text: (F.text ? ml : (study(pk).items[F.id] || {}).book || F.name + " 교재") + " · " + WD[wd] + "요일분", note: F.note });
         });
         if (its.length) by[F.name] = (by[F.name] || []).concat(its);
         return;
@@ -673,7 +807,7 @@ button { cursor: pointer; }
       if (dow >= 1 && dow <= 5) (F.byDay[dow] || []).forEach(function (t, i) { its.push({ id: F.id + "-" + (i + 1), text: t }); });
       else if (!F.nomakeup) for (var wd = 1; wd <= 5; wd++) {
         var pk = shift(k, dow === 6 ? wd - 6 : wd - 7);
-        if (pk < studyFrom() || pk >= now) continue;
+        if (pk < studyFrom() || pk >= now || onBreak(pk)) continue;
         (F.byDay[wd] || []).forEach(function (t, i) {
           var id = F.id + "-" + (i + 1), mk = id + "-mk" + wd;
           if (itemDone(pk, { id: id })) return;
@@ -721,10 +855,17 @@ button { cursor: pointer; }
   var TEMPLATES = { first: SUBJECTS, second: SUBJECTS2 }, TPL_FROM = { first: "2026-12-07", second: "2026-12-07" }; // 고정 일정은 12월 7일부터
   // 요일마다 고정으로 있는 계획(학원 등). 체크 항목이 아니라 계획 줄에 표시만 함
   var TPL_PLANS = { first: { 1: ["윤선생", "지니어스"], 2: ["윤선생", "수영"], 3: ["윤선생"], 4: ["윤선생", "수영"], 5: ["윤선생", "지니어스"], 6: ["지니어스"] } };
+  // 날짜가 정해진 계획: 전래동화 19~24번을 12/14부터 매주 월요일에 하나씩
+  var DATED = {};
+  (function () { for (var i = 0; i < 6; i++) DATED[shift("2026-12-14", i * 7)] = ["전래동화 " + (19 + i)]; })();
+  function datedPlans(k) { return DATED[k] || []; }
   function allPlans(k) {
+    var brk = onBreak(k);
+    var dated = datedPlans(k).map(function (t) { return { text: t, fixed: true }; });
+    if (brk) return [{ text: brk.label, fixed: true }].concat(dated, plansFor(k)); // 쉬는 기간에는 학원 계획 대신 표시
     var f = TPL_PLANS[tplName()], fixed = f && k >= studyFrom() ? (f[parse(k).getDay()] || []) : [];
     fixed = fixed.filter(function (t) { var fin = endedOn("plan:" + t); return !(fin && k > fin); });
-    return fixed.map(function (t) { return { text: t, fixed: true }; }).concat(plansFor(k));
+    return dated.concat(fixed.map(function (t) { return { text: t, fixed: true }; }), plansFor(k));
   }
   // 과목 블록 목록: 주간 일정에 자동으로 뜨지 않고, 블록을 요일에 넣어야 그날 일정이 됨
   var CATALOGS = {
@@ -746,24 +887,142 @@ button { cursor: pointer; }
       { name: "수학", items: [] }, // 월~금 고정 (FIXED)
       { name: "폴리 숙제", items: [{ id: "poly", text: "폴리 숙제" }] }, // 르네상스·e-poly·라이팅은 고정 (FIXED)
       { name: "전래동화", items: [] }, // 요일별 고정 (FIXED)
+      { name: "한국사", items: [] }, // 영상 2편 월~금 고정 (FIXED)
       { name: "독서", items: [] }, // 매일 고정 (FIXED)
       { name: "영상시청", items: [] }
     ]
   };
   // 요일별로 정해져 자동으로 뜨는 항목: 월~금, 못한 날 것은 토·일에 마무리
+  // 칼리스쿨 '한국사 시대별 QR' 영상 목록(시대 순). s: 시대 이름, v: [시대 번호, 제목, 유튜브 영상 ID]
+  var HV = {"s":["선사·고조선","삼국·남북국","고려","조선 전기","조선 후기","근대","광복"],"v":[[0,"[집에서 배워요] 애니메이션으로 만나는 구석기인의 하루","VtOfNLJVrnw"],[0,"신나는 공부 노래 | 역사 노래 | 선사 시대","yO8zLc4JUm8"],[0,"한반도에 살았던 선사시대 사람들은 어디서 왔으며 어디로 갔을까","7tV0jfusAvE"],[0,"신석기 시대 인류는 어떻게 살았을까? 통나무배를 타고 바다에 나가 고래사냥 하기","6yO8MkNE_8Y"],[0,"신석기시대의 주거문화와 형태","tgPdx-8TuB4"],[0,"[신석기시대 7분정리] 딱 7분만 투자하시면 신석기가 보입니다","YVK46giVVKQ"],[0,"똑똑 문화재 박사 - 2화 빗살무늬토기","Ygx5iR2Y0ug"],[0,"국립공주박물관 빗살무늬토기 유물 해설","48uMT6gV3BI"],[0,"[선사시대] 바위에 그려진 구석기 역사(반구대 암각화) | 문화유산 e클립뱅크","wh459UWgQR0"],[0,"반구대 암각화가 품은 비밀 3부 고대인들은 왜 고래를 사랑했나?","Gp1Lm5Ipx_w"],[0,"영상한국사 | 009 신석기 최대의 마을, 강동구 암사동의 움집터","IYMln_kh7xs"],[0,"우리나라 최초의 국가 고조선의 역사 한편으로 몰아보기","7hS5NEHPytA"],[0,"단군 신화와 그 의미 | 역사 탐구 | 고조선 건국 이야기","WOhocbvbxbA"],[0,"한국의 세계유산시리즈 - 고인돌","EH9cIbY195k"],[1,"700년 고구려역사 한번에 다보기 (20분순삭ver.) | 한국사 5부","i5b5G1vILcY"],[1,"삼국사기 6부 (광개토대왕)","T5V0IrR1M9E"],[1,"고구려의 숨결! 강서대묘","aJs8HUZT5PU"],[1,"고구려의 문화유산 알아보기: 고분 벽화","OMt1H5t56X0"],[1,"높이만 무려 6m! 광개토대왕의 업적이 담긴 | 광개토대왕릉비","yH-KYi4pbd0"],[1,"살수대첩의 영웅, 을지문덕 장군 승리","1s2nlls-OnM"],[1,"백제 왕도 탐방 - 풍납동 토성","MjqXQ4Togbs"],[1,"반베일에 싸인 고대 왕국 '백제' 역사 총정리","C3o_6G2k9Uk"],[1,"백제문화의 보고 무령왕릉","Rba52_llZR8"],[1,"백제금동대향로, 어떤 비밀이 숨겨져 있을까?","aCIKhUyBN2M"],[1,"[내가 사랑한 문화유산] 최태성 교사 편(익산 미륵사지 석탑)","buvhyg60PCg"],[1,"누리나래 7호 2단계 이야기 나누기 영상 신라시대 금관","hG0po59orU8"],[1,"1300여 년 전, 하늘의 움직임을 관찰하던 신라시대 건축물 (첨성대)","A_TE1obuXMw"],[1,"역사기행 그곳 - 21세기, 다시 만나는 황룡사 9층 목탑","xjlXx2HLy_c"],[1,"가야 역사 한번에 다보기 (5분순삭ver.)","yxy3PU5KOdI"],[1,"신라 시대 불교문화의 걸작, 불국사와 석굴암","bgtJpes1kZM"],[1,"Love 우리 문화유산_석가탑과 다보탑","cS88sez_c2k"],[1,"보리의 약속_국보 제62호 금산사 미륵전 홍보 영상","m-2q8mv98ZA"],[1,"해동성국 발해역사 한번에 다보기","hcygHUqbv4U"],[1,"박물관이 알려주는 교과서 6편 : 발해석등이 반짝반짝","GstZ0LfqK_U"],[2,"보물에서 국보가 된 문화재, 논산 관촉사 석조미륵보살입상","-IYc1BE_QAM"],[2,"신라 말 독자적인 세력을 형성한 '호족' (궁예, 견훤)","syznlgrWCoM"],[2,"후삼국을 통일하고 고려를 세운 '태조 왕건'","muBlG5aUyKs"],[2,"고려의 기반을 다진 '광종'","6f_zwccSaes"],[2,"한국 역사상 최고의 외교가, 서희","asIhz8EBwkU"],[2,"거란을 크게 무찌른 전투, 귀주 대첩","URAJdSOb9Wk"],[2,"거란의 3차 침입 : 강감찬의 활약","yl-bnWRk1R4"],[2,"고려 무신들이 정권을 잡은 무신정권","vYHvbD96YI8"],[2,"새로운 질서를 꿈꾼 만적의 난","hxewsOmwbTM"],[2,"고려 말에 등장한 새로운 세력 '권문세족'","8e033LJDLAM"],[2,"고려의 개혁을 꿈꾼 공민왕","mTrcrkmHP4g"],[2,"15년의 정성을 들여 만든 부처님의 말씀 (고려 팔만대장경)","sFtBy-vyXv8"],[2,"똑똑 문화재 박사 - 9화 금속활자","cavCfUnd3Ek"],[2,"금속 활자로 만든 세계 최초의 책 | 직지심체요절","eYFM463CRoc"],[2,"고려가 만든 푸른빛의 자기, 고려청자","GPz1Ztc7U-o"],[2,"고려 말 등장한 새로운 세력 '신진 사대부'와 '신흥 무인 세력'","g7mVYZfjGCw"],[3,"왕이 될 꿈을 미리 꾸었다? | 태조 이성계 #1 | 이성계 장군과 설봉산 스님","2Q8YG70bAyc"],[3,"조선을 건국한 '이성계'","RtCjbhORaY8"],[3,"백성을 생각하고 조선을 설계한 위대한 정치가 | 조선시대 정도전","8YCfs0iYDpU"],[3,"500년 조선 왕조의 도읍지 한양","0KsIK8iEIPQ"],[3,"조선 왕조의 대표 궁궐 경복궁","IxWzwdVCnh8"],[3,"세계적인 건축가들도 한눈에 반한다는 '종묘'의 위대함","acmOln_Se7I"],[3,"세종, 왕이 되다! | 조선시대 역사만화 | 어린이 조선왕조실록","epg1rdxSkpE"],[3,"세종대왕 한글을 만들다 | 훈민정음 창제 | 어린이 조선왕조실록","Zs3ZzfGadoU"],[3,"[국립한글박물관] 세종대왕과 함께 쉽고 재미있게 따라 부르는 '훈민정음가'","Uvfzgvkpmfs"],[3,"유교정신으로 나라를 다스리다. 경국대전","hZiYgnpVQOk"],[3,"조선왕조실록이란 무엇인가? - 설민석의 조선왕조실록 특강","t1HSBmgoi40"],[3,"조선의 왕 | 노래로 재미있게 외워보는 조선왕계보!","HWpt9morsjI"],[3,"조선 왕 이름(묘호) 2분만에 노래로 외우기","Xe4LtAT64oA"],[3,"폐위된 조선의 제10대 왕 연산군","jta1x5B-5vQ"],[3,"조선을 침략한 일본과의 전쟁 임진왜란","G0n4ooECgR4"],[3,"충무공 이순신 장군 특집 4부작 | 우리의 영원한 영웅 이야기","6qYC2hlnxN0"],[3,"사림세력의 등장","Os8GGDkNNUc"],[3,"붕당의 형성","0DoINo25Uic"],[3,"광해군과 인조의 외교 정책은 어떻게 달랐을까요?","iGDrdkglxgg"],[3,"정묘호란과 병자호란","sHi5Z1g0Mxs"],[4,"[대동법 1편] 백성을 위한 개혁","BpXUcv1A55s"],[4,"널리 사용된 조선 시대의 화폐 상평통보","kQiYj3pIAxY"],[4,"조선 최고의 의학서 동의보감","StujTHRYrgE"],[4,"백성을 위한 그림 도덕책 삼강행실도","It45aCAdMsg"],[4,"조선 후기 부흥을 이끈 영조","JIg5mYvY-Ks"],[4,"'수원화성'을 세운, 정조 | 백성을 잘 보살핀, 재주 많은 왕","ysZEQwXLTME"],[4,"한국의 세계유산시리즈 - 수원화성","xhhJuKJArOE"],[4,"세계문화유산 수원화성의 비밀을 찾아서","l4gplSCGG-Q"],[4,"조선 후기의 실학자 박지원","vENHKiAvfx4"],[4,"[경기문화재단] 경기도의 인물 정약용","xsMfiXrauGQ"],[4,"조선의 천재 화가 김홍도·신윤복","Q9MP5uqCeEg"],[4,"부정부패에 맞서 싸운 '홍경래의 난'","fjE543PY58o"],[4,"조선 전국을 담은 지도 '대동여지도'","gcNCsYBw6ts"],[4,"지도하면 김정호! 김정호하면 대동여지도","emcCZqmZyv8"],[5,"조선의 문을 열기 위한 서양의 침입 '병인양요·신미양요'","MW-gvngUwmw"],[5,"진격의 프랑스 함대, 병인양요 | 프랑스군을 막아라!","nmDegW1VakU"],[5,"일본과 체결한 불평등 조약 '강화도 조약'","3KWD27U4QlQ"],[5,"차별에 반발한 구식 군인들의 난 '임오군란'","Hm_M8wSLhpI"],[5,"개화와 근대 국가를 목표로 한 '갑신정변'","5mu962_P91E"],[5,"동학 농민 운동의 지도자 '전봉준'","rkQF_iw14Kc"],[5,"조선의 지배권을 두고 다툰 '청일 전쟁'","zcSHvnc4I98"],[5,"일본이 명성 황후를 시해한 사건 '을미사변'","UUJikDP-RQw"],[5,"고종의 승부수, 대한제국 선포","iudr7PNSpXE"],[5,"우리 근대사의 뼈아픈 순간 을사늑약","ZbuzWAo6H74"],[5,"8월 29일 경술국치","nJN-VLNqpsQ"],[5,"3.1운동과 대한민국 임시정부 수립 과정","-BDMAMHLmhA"],[5,"잊지 말아야 할 독립운동가 - 유관순 편","IklbsjwyYr8"],[5,"우리나라의 역사를 사랑한 역사학자! | 신채호","zSNDYESI8pA"],[5,"(제목 확인 필요) 독립운동가 인물 영상","i6DWmEzFOU0"],[6,"오늘은 무슨 날이에요? 8월 15일 광복절","ksR4uPn2fQw"],[6,"김구 | 위인동화 | 독립운동 | 임시정부 | 광복절","_kVg2CXPle0"]]};
+  var HVL = HV.v; // 에듀나비 한국사 영상 101편 (별별한국사 권 순서)
+  // 별별한국사 진도와 권 단위로 맞춤: 한 권 = 평일 10일, 그 권의 영상을 10일에 고르게 나눔 (하루 1~2편)
+  var HV_DAYS = (function () {
+    var days = [], no = 0;
+    for (var v = 0; v < 7; v++) {
+      var l = HVL.filter(function (x) { return x[0] === v; }), n = l.length, p = 0;
+      for (var j = 0; j < 10; j++) {
+        var c = n < 5 ? (j < n ? 1 : 0) : Math.floor((j + 1) * n / 10) - Math.floor(j * n / 10), day = [];
+        while (c-- > 0) { var x = l[p++]; day.push({ t: (++no) + "/" + HVL.length + " · " + (v + 1) + "권 " + HV.s[v] + " · " + x[1], u: "https://youtu.be/" + x[2] }); }
+        days.push(day);
+      }
+    }
+    return days;
+  })();
+  // n: 0 = 그날 첫 영상, 1 = 둘째 영상. follow: 그 항목의 진도(순서 번호)를 그대로 따라감. 영상이 없는 날은 뜨지 않음
+  function HV_ITEMS(n, follow, days) {
+    var F = { name: "한국사", id: n ? "hist-qr2" : "hist-qr", text: n ? "한국사 영상 ②" : "한국사 영상 ①", days: [1, 2, 3, 4, 5], from: "2026-12-14",
+      steps: days.map(function (d) { return d[n] ? d[n].t : null; }),
+      links: days.map(function (d) { return d[n] ? d[n].u : null; }) };
+    if (follow) F.follow = follow;
+    return F;
+  }
+  var HV_FULL = HV_DAYS.filter(function (d) { return d.length; }); // 책 없이 영상만 볼 때: 영상 없는 날은 건너뜀
+  function BYEOL_STEPS() {
+    var l = [];
+    for (var v = 1; v <= 7; v++) {
+      var ch = v <= 4 ? 5 : 4;
+      for (var c = 1; c <= ch; c++) l.push(v + "권 " + c + "챕터 책 읽기", v + "권 " + c + "챕터 영상·한판정리 필사·퀴즈");
+      if (ch === 4) l.push(v + "권 전체 복습 (한판정리 다시 보기)", v + "권 전체 복습 (퀴즈 다시 풀기)");
+    }
+    return l;
+  }
+  function LESSON_REVIEW(n) { var l = []; for (var i = 1; i <= n; i++) l.push(i + "강 수업 듣기", i + "강 복습"); return l; }
+  // 시작일부터 dk까지, 그 항목이 뜨는 요일만 세어 몇 번째 날인지 (0부터)
+  function dseqIndex(F, dk) {
+    if (dk < F.from) return -1;
+    var n = -1, d = parse(F.from), end = parse(dk), guard = 0;
+    while (d <= end && guard++ < 800) { if (F.days.indexOf(d.getDay()) >= 0) n++; d.setDate(d.getDate() + 1); }
+    return n;
+  }
+  // 쉬는 기간(여행 등): 이 기간에는 고정 일정이 뜨지 않고, 순서대로 하는 수업은 그만큼 뒤로 밀림
+  var BREAKS = [{ from: "2027-02-03", to: "2027-02-14", label: "여행" }];
+  // 한국사는 여행이 낀 주(월~일) 전체를 쉬고 진도를 미룸
+  var SUBJ_OFF = { "한국사": [{ from: "2027-02-01", to: "2027-02-14" }] };
+  function offFor(F, k) {
+    if (onBreak(k)) return true;
+    var r = SUBJ_OFF[F.name] || [];
+    for (var i = 0; i < r.length; i++) if (k >= r[i].from && k <= r[i].to) return true;
+    return false;
+  }
+  function onBreak(k) { for (var i = 0; i < BREAKS.length; i++) if (k >= BREAKS[i].from && k <= BREAKS[i].to) return BREAKS[i]; return null; }
+  // ----- 체크한 만큼 진행하는 순서(steps) -----
+  function doneDates(F) { // 그 항목을 체크한 날짜들 (날짜순)
+    var ck = "dd:" + pfx() + F.id; if (cntCache[ck]) return cntCache[ck];
+    var pre = pfx() + "d-", l = [];
+    Object.keys(data).forEach(function (key) {
+      if (key.indexOf(pre) !== 0 || key.length !== pre.length + 10) return;
+      var its = data[key] && data[key].study && data[key].study.items;
+      if (its && its[F.id] && its[F.id].done) l.push(key.slice(pre.length));
+    });
+    return (cntCache[ck] = l.sort());
+  }
+  function schedBetween(F, a, b, dd) { // a 이상 b 미만에서, 뜨는 요일이면서 아직 안 한 날 수
+    if (a < F.from) a = F.from;
+    var n = 0, d = parse(a), end = parse(b), guard = 0;
+    while (d < end && guard++ < 800) { var sk = keyOf(d); if (F.days.indexOf(d.getDay()) >= 0 && dd.indexOf(sk) < 0 && !offFor(F, sk)) n++; d.setDate(d.getDate() + 1); }
+    return n;
+  }
+  function stepIndex(F, dk) { // 그 날짜에 보일 순서 번호. 없으면 null
+    if (F.follow) { // 다른 항목의 진도를 그대로 따라감
+      var L = (FIXED[tplName()] || []).find(function (x) { return x.id === F.follow; });
+      var fi = L ? stepIndex(L, dk) : null;
+      return fi === null || fi >= F.steps.length || F.steps[fi] === null ? null : fi;
+    }
+    var dd = doneDates(F), pos = dd.indexOf(dk), today = keyOf(new Date());
+    if (pos >= 0) return pos < F.steps.length ? pos : null;        // 한 날: 그때 한 순서 그대로
+    if (dk < today || dk < F.from) return null;                      // 지나간 날에 안 했으면 밀린 것
+    var ix = dd.length + schedBetween(F, today, dk, dd);             // 오늘부터는 남은 순서를 차례로 예상
+    if (ix >= F.steps.length) return null;
+    if (F.after) { // 앞선 항목(강의)을 그만큼 마친 뒤에만
+      var G = (FIXED[tplName()] || []).find(function (x) { return x.id === F.after; });
+      if (G) { var gd = doneDates(G); if (gd.filter(function (x) { return x < dk; }).length + schedBetween(G, today, dk, gd) <= ix) return null; }
+    }
+    return ix;
+  }
+  // 순서대로 진행하는 수업의 시작일과 끝나는 날(예정): 지금까지 체크한 것을 기준으로 계산
+  function stepSpans() {
+    var today = keyOf(new Date()), out = [];
+    (FIXED[tplName()] || []).forEach(function (F) {
+      if (!F.steps || F.after || F.follow || (endedOn(F.id) && endedOn(F.id) < today)) return;
+      var dd = doneDates(F), left = F.steps.length - dd.length, start = dd[0] || null, end = null, fin = left <= 0;
+      if (fin) end = dd[F.steps.length - 1];
+      var d = parse(today < F.from ? F.from : today), guard = 0;
+      while ((!start || (!fin && !end)) && guard++ < 3000) {
+        var k = keyOf(d);
+        if (F.days.indexOf(d.getDay()) >= 0 && dd.indexOf(k) < 0 && !offFor(F, k)) { if (!start) start = k; if (!fin && --left <= 0) end = k; }
+        d.setDate(d.getDate() + 1);
+      }
+      out.push({ id: F.id, name: F.text.replace("[Mbest] ", ""), start: start, end: end, fin: fin, done: Math.min(dd.length, F.steps.length), total: F.steps.length, started: dd.length > 0 });
+    });
+    return out;
+  }
   var FIXED = { first: [
     { name: "지니어스", id: "genius", text: "지니어스 숙제", days: [1, 2, 3, 4, 5, 6] }, // 마무리 없이 그 요일에만
     // 국어 세 가지는 월~금, 못한 날 것은 토·일에 마무리
     { name: "국어", id: "kor-voca", text: "초등어휘력 12000", note: "쪽수", days: [1, 2, 3, 4, 5], makeup: true },
     { name: "국어", id: "kor-read", text: "바빠 독해", note: "쪽수", days: [1, 2, 3, 4, 5], makeup: true },
-    { name: "국어", id: "kor-baek", text: "백점 국어", note: "쪽수", days: [2, 3, 4, 5, 6], makeup: true }, // 화~토
+    { name: "국어", id: "kor-baek", text: "백점 국어", note: "쪽수", days: [2, 3, 4, 5, 6], makeup: true, until: "2026-12-16" }, // 화~토, 12/16에 끝남
+    // 백점 국어가 끝난 다음 날부터 화~금: 하루는 수업 듣기, 다음 날은 그 강 복습 (1~12강).
+    // steps는 체크한 만큼만 진행: 그날 빼먹으면 다음에 뜨는 날로 순서가 밀림
+    { name: "국어", id: "kor-mbest", text: "[Mbest] 국어 문법", days: [2, 3, 4, 5], from: "2026-12-17", steps: LESSON_REVIEW(12) },
     { name: "영어", id: "eng-grammar", text: "My Next Grammar", note: "쪽수", days: [1, 2, 3, 4, 5] },
     { name: "영어", id: "eng-formula", text: "영문법 필수공식", note: "쪽수", days: [6, 0] },
     // 과학·사회는 수·금, 못한 날 것은 토·일에 마무리
-    { name: "과학", id: "sci", text: "백점 과학", note: "쪽수", days: [3, 5], makeup: true },
-    { name: "사회", id: "soc", text: "백점 사회", note: "쪽수", days: [3, 5], makeup: true },
+    { name: "과학", id: "sci", text: "백점 과학", note: "쪽수", days: [3, 5], makeup: true, until: "2026-12-13" }, // 12/13에 끝남
+    // 백점 과학이 끝난 다음 주(12/14 주)부터 매주 한 강씩: 수요일 강의, 토요일 관련 독서
+    { name: "과학", id: "sci-mbest", text: "[Mbest] 장풍쌤 과학", days: [3], from: "2026-12-14",
+      steps: ["1강 물질의 구성", "2강 힘과 운동", "3강 전기와 자기", "4강 파동의 표현", "5강 물질의 상태변화", "6강 화학 반응", "7강 생물의 구성 단계", "8강 광합성과 호흡", "9강 지구계", "10강 지구의 운동"] },
+    { name: "과학", id: "sci-read", text: "독서 · 용선생 과학교실", days: [6], from: "2026-12-14", after: "sci-mbest", // 해당 강의를 들은 뒤에만
+      steps: ["38권 물질의 구성", "10권 힘, 14권 운동", "2권 전기, 18권 자기", "33권 파동", "28권 상태 변화", "40권 화학반응", "21권 세포", "12권 식물, 17권 호흡과 순환", "34권 땅의 움직임, 24권 바다", "3권 지구와 달"] },
+    { name: "사회", id: "soc", text: "백점 사회", note: "쪽수", days: [3, 5], makeup: true, until: "2026-12-13" },
     // 한국사는 토요일, 토요일에 못 하면 일요일에도
-    { name: "한국사", id: "hist", text: "최태성의 별별 한국사", note: "한 내용", wide: true, days: [6], carry: true },
+    { name: "한국사", id: "hist", text: "최태성의 별별 한국사", note: "한 내용", wide: true, days: [6], carry: true, until: "2026-12-13" },
+    // 별별한국사 7권: 2주에 1권(월~금 10번). 한 챕터를 책 읽기 하루 + 영상·한판정리 필사·퀴즈 하루로 진행.
+    // 1~4권은 5챕터, 5~7권은 4챕터라 남는 이틀은 전체 복습. 빼먹으면 순서가 밀림
+    { name: "한국사", id: "hist-bb", text: "별별한국사", days: [1, 2, 3, 4, 5], from: "2026-12-14", steps: BYEOL_STEPS() },
+    // 시대별 QR 영상을 월~금 하루 한 편씩, 본 만큼만 다음으로 넘어감
+    HV_ITEMS(0, "hist-bb", HV_DAYS), HV_ITEMS(1, "hist-bb", HV_DAYS), // 별별한국사 진도를 따라감
     { name: "독서", id: "reading", text: "자유 독서", note: "책 제목", wide: true, books: true, days: [0, 1, 2, 3, 4, 5, 6] }, // 매일
     { name: "전래동화", id: "eng-tale", byDay: { 1: ["집중듣기", "한국어 어휘 쑥쑥 + 요약"], 2: ["집중듣기", "영어단어 외우기"], 3: ["쉐도잉", "단어 어플 확인"], 4: ["집중듣기", "영어낭독"], 5: ["집중듣기", "영어 요약"] } },
     { name: "영어뉴스", id: "eng-news", byDay: { 1: ["보카 듣기", "단어 정리"], 2: ["영어뉴스 듣기"], 3: ["영어뉴스 듣기", "요약하기"], 4: ["영어뉴스 듣기", "디베이트"], 5: ["영어뉴스 듣기", "디베이트"] } }
@@ -773,12 +1032,13 @@ button { cursor: pointer; }
     { name: "국어", id: "k2-1day", text: "1일1독해", note: "쪽수", days: WEEKDAYS },
     { name: "국어", id: "k2-ttok", text: "똑소리", note: "쪽수", days: WEEKDAYS },
     { name: "한자", id: "k2-card", text: "한자 카드", days: WEEKDAYS },
-    { name: "수학", id: "m2-calc", text: "연산", note: "쪽수", days: WEEKDAYS },
-    { name: "수학", id: "m2-book", text: "", choices: ["디딤돌", "필즈"], note: "쪽수", days: WEEKDAYS }, // 교재를 골라서 기입
+    { name: "수학", id: "m2-calc", text: "연산", note: "쪽수", days: WEEKDAYS, makeup: true },
+    { name: "수학", id: "m2-book", text: "", choices: ["디딤돌", "필즈"], note: "쪽수", days: WEEKDAYS, makeup: true }, // 교재를 골라서 기입
     { name: "폴리 숙제", id: "poly-ren", text: "르네상스", days: [1, 2, 3, 4, 5, 6] },
     { name: "폴리 숙제", id: "poly-epoly", text: "e-poly", days: [1, 2, 3, 4, 5, 6] },
     { name: "폴리 숙제", id: "poly-writing", text: "라이팅", days: [6], carry: true }, // 토요일, 못 하면 일요일에 다시
     { name: "전래동화", id: "tale2", byDay: { 1: ["집중듣기"], 2: ["어휘 쑥쑥"], 3: ["한국어 낭독 (요약)"], 4: ["영어 낭독"], 5: ["영어 요약"] } },
+    HV_ITEMS(0, null, HV_FULL), HV_ITEMS(1, "hist-qr", HV_FULL), // 2주에 한 시대씩
     { name: "독서", id: "read2", text: "독서", note: "책 제목", wide: true, books: true, days: EVERYDAY },
     // 체크 없이 시간만 적는 칸. 주·월 합계를 냄
     { name: "영상시청", id: "watch", text: "영상 시청", note: "시청 시간", nocheck: true, minutes: true, days: EVERYDAY }
@@ -826,12 +1086,27 @@ button { cursor: pointer; }
   }
   function fmtBooks(r) { return "책 " + r.b + "권" + (r.c ? " · 만화책 " + r.c + "권" : ""); }
   function weekOf(k) { var st = shift(k, -((parse(k).getDay() + 6) % 7)), l = []; for (var i = 0; i < 7; i++) l.push(shift(st, i)); return l; }
+  var MAKEUP_SUBJ = ["수학"]; // 평일에 넣은 블록을 못 하면 토·일에 다시 띄우는 과목
+  // 횟수가 정해진 항목이 지금까지 체크된 횟수 (주말 마무리로 체크한 것 포함)
+  var cntCache = {};
+  function doneTotal(F) {
+    var ck = pfx() + F.id; if (cntCache[ck] != null) return cntCache[ck];
+    var pre = pfx() + "d-", n = 0;
+    Object.keys(data).forEach(function (key) {
+      if (key.indexOf(pre) !== 0 || key.length !== pre.length + 10) return;
+      var its = data[key] && data[key].study && data[key].study.items; if (!its) return;
+      Object.keys(its).forEach(function (id) { if ((id === F.id || id.indexOf(F.id + "-mk") === 0) && its[id] && its[id].done) n++; });
+    });
+    return (cntCache[ck] = n);
+  }
   function catalog() { return CATALOGS[tplName()] || []; }
   // 요일에 넣을 수 있는 과목 블록 전체: 기본 목록 + 직접 만든 과목 블록
   function blockDefs() {
     var l = [];
     catalog().forEach(function (S) { S.items.forEach(function (it) { l.push({ id: it.id, text: it.text, subj: S.name, note: it.note, wide: it.wide, note2: it.note2 }); }); });
     blocks().items.forEach(function (b) { if (b.subj) l.push({ id: b.id, text: b.text, subj: b.subj, note: "메모", wide: true, own: true }); });
+    // 로드맵의 문제집: 진행 중인 것만 블록 칸에 보이고, 끝난 것은 지난 기록 표시용으로만 남음
+    roadItems().forEach(function (r) { l.push({ id: "rm-" + r.id, text: r.title, subj: r.subj, note: "쪽수", road: true, hidden: r.status !== "now" }); });
     return l;
   }
   function pickedIds(k) {
@@ -927,6 +1202,7 @@ button { cursor: pointer; }
   }
   function save(id) { saveRaw(pfx() + id); }
   function saveRaw(id) {
+    cntCache = {};
     if (mode === "remote") { dirty.add(id); pump(id); }
     else {
       try { localStorage.setItem(LS, JSON.stringify(data)); okStatus(); }
@@ -1038,6 +1314,7 @@ button { cursor: pointer; }
   /* ---------- render ---------- */
   function render() {
     if (editing || typing) { renderQueued = true; return; }
+    cntCache = {};
     renderQueued = false;
     var today = keyOf(new Date()); lastToday = today;
     var d = parse(view), dow = d.getDay();
@@ -1091,6 +1368,7 @@ button { cursor: pointer; }
     renderStudy();
     renderWeek(start, today);
     renderMonth(today);
+    renderRoad();
     var pl = allPlans(view), pbox = $("plans"); pbox.textContent = ""; pbox.hidden = !pl.length;
     if (pl.length) { pbox.appendChild(el("b", null, "계획")); pl.forEach(function (x) { pbox.appendChild(el("span", null, x.text)); }); }
 
@@ -1164,10 +1442,11 @@ button { cursor: pointer; }
     [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { (pl[w] || []).forEach(function (t) { (seen[t] = seen[t] || []).push(w); }); });
     Object.keys(seen).forEach(function (t) { builtin.push({ id: "plan:" + t, label: "계획 · " + t, days: seen[t] }); });
     (FIXED[tplName()] || []).forEach(function (F) {
-      builtin.push({ id: F.id, label: F.name + " · " + (F.text || "요일별 항목"), days: F.days || [1, 2, 3, 4, 5], extra: F.makeup || F.byDay ? " · 주말 마무리" : F.carry ? " · 못 하면 일요일" : "" });
+      builtin.push({ id: F.id, label: F.name + " · " + (F.text || "요일별 항목"), days: F.days || [1, 2, 3, 4, 5], extra: (F.makeup || F.byDay ? " · 주말 마무리" : F.carry ? " · 못 하면 일요일" : "") + (F.from ? " · " + F.from.slice(5).replace("-", "/") + "부터" : "") + (F.count ? " · " + F.count + "번" : "") + (F.seq ? " · " + F.seq.length + "주" : "") + (F.dseq ? " · " + F.dseq.length + "일" : "") + (F.steps ? " · 남은 순서대로 진행" : "") + (F.until ? " · " + F.until.slice(5).replace("-", "/") + "까지" : ""), until: F.until });
     });
     builtin.forEach(function (x) {
       var fin = endedOn(x.id), over = !!fin && fin < now;
+      if (x.until && x.until < now) return; // 기간이 끝난 교재는 목록에서 뺌
       var li = el("li"), sp = el("span", null, x.label + " ");
       sp.appendChild(el("small", null, over ? "끝냄 · 더 이상 뜨지 않음" : dayLabel(x.days) + (x.extra || "")));
       if (over) sp.style.color = "var(--muted)";
@@ -1305,6 +1584,7 @@ button { cursor: pointer; }
               });
               ex.push(chip("wk-" + k + "-" + it.id, "", "책 제목", "", function (v) { var l = clone(getBooks(k, it.id)); l.push({ id: newId(), t: v, c: false }); setBooks(k, it.id, l); }));
             }
+            if (it.link) { var wa = el("a", "vlink", "영상 보기"); wa.href = it.link; wa.target = "_blank"; wa.rel = "noopener"; ex.push(wa); }
             if (it.note && !it.books) ex.push(chip("wn-" + k + "-" + it.id, c.note, it.note, it.note === "쪽수" ? "p." : "", function (v) { setItem(it.id, "note", v); }));
             if (it.nocheck && parseMin(c.note)) ex.push(el("span", "pg", "= " + fmtMin(parseMin(c.note))));
             if (it.note2) ex.push(chip("wt-" + k + "-" + it.id, c.time, it.note2, "", function (v) { setItem(it.id, "time", v); }));
@@ -1393,7 +1673,7 @@ button { cursor: pointer; }
   }
   function selDef() { return selBlock ? poolDefs().find(function (d) { return d.id === selBlock; }) : null; }
   function poolDefs() {
-    return blockDefs().concat(blocks().items.filter(function (b) { return !b.subj; }).map(function (b) { return { id: b.id, text: b.text, own: true }; }));
+    return blockDefs().filter(function (d) { return !d.hidden; }).concat(blocks().items.filter(function (b) { return !b.subj; }).map(function (b) { return { id: b.id, text: b.text, own: true }; }));
   }
   function applyBlock(bk, ks) {
     if (bk.subj) { place(bk.id, ks); ks.forEach(function (k) { flashIds.push("wc-" + k + "-" + bk.id); }); }
@@ -1487,11 +1767,106 @@ button { cursor: pointer; }
     };
     chipEl.onpointercancel = function () { var dragged = !!ghost; end(); if (dragged) render(); };
   }
+  var roadOpen = false;
+  function renderRoad() {
+    $("roadtitle").textContent = cur().name + " 책·문제집 로드맵";
+    var sel = $("rd-subj"), keep = sel.value, names = subjNames(); sel.textContent = "";
+    if (names.indexOf("기타") < 0) names = names.concat(["기타"]);
+    names.forEach(function (n) { var o = el("option", null, n); o.value = n; sel.appendChild(o); });
+    if (names.indexOf(keep) >= 0) sel.value = keep;
+    var box = $("roadlist"); box.textContent = "";
+    var items = roadItems();
+    if (!items.length) { box.appendChild(el("p", "none", "아직 적어 둔 책이나 문제집이 없습니다.")); return; }
+    var LABEL = { plan: "예정", now: "진행 중", done: "완료" };
+    var change = function (id, fn) {
+      var r = roadmap(true);
+      roadItems().forEach(function (d) { if (!r.items.some(function (x) { return x.id === d.id; })) r.items.push(clone(d)); }); // 기본 로드맵을 처음 고칠 때 저장본으로 옮김
+      var i = r.items.findIndex(function (x) { return x.id === id; }); if (i >= 0) fn(r, i);
+      save("roadmap"); render();
+    };
+    var groups = [];
+    names.forEach(function (subj) {
+      ["책", "문제집", ""].forEach(function (kd) {
+        var l = items.filter(function (x) { return x.subj === subj && (x.kind || "") === kd; });
+        if (l.length) groups.push({ title: subj + (kd ? " " + kd : ""), list: l });
+      });
+    });
+    // 한눈에 보는 순서
+    groups.forEach(function (G) {
+      var fl = el("div", "flow"); fl.appendChild(el("b", null, G.title));
+      var line = el("div", "fsteps");
+      G.list.forEach(function (x, n) {
+        if (n) line.appendChild(el("span", "arr", "→"));
+        var st = LABEL[x.status] ? x.status : "plan", c = el("span", "fstep " + st, x.title);
+        if (x.when) c.appendChild(el("small", null, x.when));
+        if (st !== "plan") c.appendChild(el("small", "st", LABEL[st]));
+        line.appendChild(c);
+      });
+      fl.appendChild(line); box.appendChild(fl);
+    });
+    var det = el("details", "roaddet"); det.open = roadOpen;
+    det.appendChild(el("summary", null, "자세히 보기 · 시작/완료 표시 · 순서 바꾸기"));
+    det.addEventListener("toggle", function () { roadOpen = det.open; });
+    box.appendChild(det); box = det;
+    groups.forEach(function (G) {
+      var list = G.list;
+      box.appendChild(el("h3", null, G.title));
+      var ol = el("ol");
+      list.forEach(function (x, n) {
+        var st = LABEL[x.status] ? x.status : "plan", li = el("li", st);
+        li.appendChild(el("span", "no", n + 1));
+        var nm = el("span", "nm"); nm.appendChild(el("span", null, x.title));
+        var bits = [];
+        if (x.when) bits.push("예정 " + x.when);
+        if (x.started) bits.push("시작 " + x.started.slice(5).replace("-", "/"));
+        if (x.ended && st === "done") bits.push("완료 " + x.ended.slice(5).replace("-", "/"));
+        var u = roadUsage(x.id);
+        if (u.days) bits.push(u.days + "일 함");
+        if (u.last) bits.push("최근 p." + u.last);
+        if (bits.length) nm.appendChild(el("small", null, bits.join(" · ")));
+        li.appendChild(nm);
+        li.appendChild(el("span", "pill", LABEL[st]));
+        var acts = el("span", "acts");
+        var go = el("button", "link", st === "plan" ? "시작" : st === "now" ? "완료" : "되돌리기"); go.type = "button"; go.disabled = !ready;
+        go.setAttribute("aria-label", x.title + " " + go.textContent);
+        go.onclick = function () {
+          change(x.id, function (r, i) {
+            var it = r.items[i], now = keyOf(new Date());
+            if (st === "plan") { it.status = "now"; it.started = it.started || now; }
+            else if (st === "now") { it.status = "done"; it.ended = now; }
+            else { it.status = "now"; delete it.ended; }
+          });
+        };
+        acts.appendChild(go);
+        [["↑", -1, "위로"], ["↓", 1, "아래로"]].forEach(function (m) {
+          var bt = el("button", "icon", m[0]); bt.type = "button"; bt.setAttribute("aria-label", x.title + " 순서 " + m[2]);
+          bt.disabled = !ready || !list[n + m[1]];
+          bt.onclick = function () {
+            var other = list[n + m[1]]; if (!other) return;
+            change(x.id, function (r, i) { var j = r.items.findIndex(function (q) { return q.id === other.id; }); var t = r.items[i]; r.items[i] = r.items[j]; r.items[j] = t; });
+          };
+          acts.appendChild(bt);
+        });
+        var del = el("button", "icon", "×"); del.type = "button"; del.setAttribute("aria-label", "로드맵에서 삭제: " + x.title); del.disabled = !ready;
+        del.onclick = function () { change(x.id, function (r, i) { if (x.id.indexOf("rd-") === 0) r.items[i].deleted = true; else r.items.splice(i, 1); }); };
+        acts.appendChild(del);
+        li.appendChild(acts); ol.appendChild(li);
+      });
+      box.appendChild(ol);
+    });
+  }
   function renderMonth(today) {
     var tb = $("mo"); tb.textContent = "";
     var v = parse(view), y = v.getFullYear(), m = v.getMonth(), ym = view.slice(0, 7);
     $("motitle").textContent = "월간 계획 · " + y + "년 " + (m + 1) + "월";
     var MIm = minutesItem();
+    var spans = stepSpans(), sp = $("mospans"); sp.textContent = ""; sp.hidden = !spans.length;
+    var md = function (k) { return !k ? "?" : (k.slice(0, 4) !== today.slice(0, 4) ? k.slice(0, 4) + "년 " : "") + Number(k.slice(5, 7)) + "/" + Number(k.slice(8)); };
+    spans.forEach(function (x) {
+      var line = el("div"); line.appendChild(el("b", null, x.name));
+      line.appendChild(document.createTextNode(" " + md(x.start) + (x.started ? " 시작" : " 시작 예정") + " → " + md(x.end) + (x.fin ? " 끝남" : " 끝날 예정") + " (" + x.done + "/" + x.total + ")"));
+      sp.appendChild(line);
+    });
     var BIm = booksItem(), tots = [];
     if (BIm) tots.push("읽은 책 " + (m + 1) + "월 합계 " + fmtBooks(bookCount(monthDays(view))));
     if (MIm) tots.push(MIm.text + " " + (m + 1) + "월 합계 " + fmtMin(minutesSum(monthDays(view))));
@@ -1530,6 +1905,13 @@ button { cursor: pointer; }
         typing = true; td.appendChild(inp); inp.focus();
       };
       top.appendChild(add); td.appendChild(top);
+      datedPlans(k).forEach(function (t) { td.appendChild(el("div", "pl fixed", t)); });
+      var brk = onBreak(k);
+      if (brk) { td.classList.add("brk"); td.appendChild(el("div", "mk", brk.label + (k === brk.from ? " 시작" : k === brk.to ? " 끝" : ""))); }
+      spans.forEach(function (x) {
+        if (x.start === k) td.appendChild(el("div", "mk", x.name + (x.started ? " 시작" : " 시작 예정")));
+        if (x.end === k) td.appendChild(el("div", "mk", x.name + (x.fin ? " 끝" : " 끝날 예정")));
+      });
       if (BIm) { var bc = bookCount([k]); if (bc.b + bc.c) td.appendChild(el("div", "wmin", fmtBooks(bc))); }
       if (MIm && minutesOn(k)) td.appendChild(el("div", "wmin", "영상 " + fmtMin(minutesOn(k))));
       plansFor(k).forEach(function (x) {
@@ -1613,6 +1995,7 @@ button { cursor: pointer; }
             st.items[it.id].done = !st.items[it.id].done; commit(); render();
           });
           if (it.nocheck) { var ncb = row.querySelector('input[type="checkbox"]'); if (ncb) ncb.remove(); }
+          if (it.link) { var va = el("a", "vlink", "영상 보기"); va.href = it.link; va.target = "_blank"; va.rel = "noopener"; va.setAttribute("aria-label", "영상 보기: " + it.text); row.appendChild(va); }
           if (it.choices) {
             row.firstChild.style.flex = "none";
             var csel = el("select"); csel.id = "s-b-" + it.id; csel.disabled = !ready; csel.setAttribute("aria-label", sub.name + " 교재");
@@ -1862,6 +2245,12 @@ button { cursor: pointer; }
     var ml = document.createElement("link"); ml.rel = "manifest"; ml.href = "manifest.webmanifest"; document.head.appendChild(ml);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
   }
+  $("roadform").addEventListener("submit", function (ev) {
+    ev.preventDefault(); if (!ready) return;
+    var t = $("rd-title").value.trim(); if (!t) { $("rd-title").focus(); return; }
+    roadmap(true).items.push({ id: "r" + newId(), subj: $("rd-subj").value || "기타", kind: $("rd-kind").value, title: t, when: $("rd-when").value.trim(), status: "plan" });
+    save("roadmap"); $("rd-title").value = ""; $("rd-when").value = ""; render(); $("rd-title").focus();
+  });
   $("moprev").onclick = function () { go(monthShift(view, -1)); };
   $("monext").onclick = function () { go(monthShift(view, 1)); };
   $("wkprev").onclick = function () { go(shift(view, -7)); };
